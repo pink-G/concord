@@ -39,6 +39,7 @@ mod shadowquic;
 mod smux;
 mod snell;
 mod socks5;
+mod socks5_xor;
 mod ss;
 mod ssh;
 mod ssr;

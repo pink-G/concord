@@ -62,6 +62,7 @@ pub const T1_PROXY_TYPES: &[&str] = &[
     "naive",
     "easytier",
     "trusttunnel",
+    "socks5-xor",
 ];
 pub const T2_PROXY_TYPES: &[&str] = &["tailscale", "zerotier", "sudoku"];
 
@@ -284,6 +285,7 @@ fn parse_typed(
         "tuic" => ProxyKind::Tuic(Box::new(parse_tuic(f)?)),
         "anytls" => ProxyKind::AnyTls(Box::new(parse_anytls(f)?)),
         "socks5" => ProxyKind::Socks5(parse_socks5(f)?),
+        "socks5-xor" => ProxyKind::Socks5Xor(parse_socks5_xor(f)?),
         "gost-relay" => ProxyKind::GostRelay(Box::new(gost_relay_opts(f)?)),
         "http" => ProxyKind::Http(parse_http(f)?),
         "wireguard" => ProxyKind::WireGuard(Box::new(parse_wireguard(f)?)),
@@ -559,6 +561,22 @@ fn parse_socks5(f: &mut Fields<'_>) -> R<Socks5Opts> {
         username: f.string("username")?,
         password: f.string("password")?,
         tls,
+    })
+}
+
+fn parse_socks5_xor(f: &mut Fields<'_>) -> R<Socks5XorOpts> {
+    let (server, port) = server_port(f)?;
+    let username = f.string("username")?;
+    let password = f.string("password")?;
+    if username.len() > 255 || password.len() > 255 {
+        return reject("socks5-xor username and password must be at most 255 bytes");
+    }
+    Ok(Socks5XorOpts {
+        server,
+        port,
+        username,
+        password,
+        rsv: f.loose("rsv", 0x6d)?,
     })
 }
 

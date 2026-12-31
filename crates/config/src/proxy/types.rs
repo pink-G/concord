@@ -439,6 +439,16 @@ pub struct Socks5Opts {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Socks5XorOpts {
+    pub server: String,
+    pub port: u16,
+    pub username: String,
+    pub password: String,
+    /// Reserved byte placed in the handshake request.
+    pub rsv: u8,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HttpProxyOpts {
     pub server: String,
     pub port: u16,
@@ -750,6 +760,7 @@ impl ProxyDef {
             | ProxyKind::Tuic(_)
             | ProxyKind::AnyTls(_)
             | ProxyKind::Socks5(_)
+            | ProxyKind::Socks5Xor(_)
             | ProxyKind::GostRelay(_)
             | ProxyKind::Http(_)
             | ProxyKind::WireGuard(_)

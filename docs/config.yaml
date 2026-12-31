@@ -1234,6 +1234,14 @@ proxies:
     password: ""
     udp: true
     tls: false
+  - name: socks5-xor
+    type: socks5-xor
+    server: server.example.com
+    port: 5438
+    username: user
+    password: password
+    rsv: 109
+    udp: true
   - name: http
     type: http
     server: server.example.com

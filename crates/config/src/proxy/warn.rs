@@ -62,6 +62,7 @@ impl<'a> Noted<'a> {
             ProxyKind::Tuic(o) => Self::tls(&o.tls),
             ProxyKind::AnyTls(o) => Self::tls(&o.tls),
             ProxyKind::Socks5(o) => Self::tls(&o.tls),
+            ProxyKind::Socks5Xor(_) => Noted::default(),
             ProxyKind::Http(o) => Self::tls(&o.tls),
             ProxyKind::Hysteria(o) => Self::tls(&o.tls),
             ProxyKind::GostRelay(o) => Self::tls(&o.tls),
