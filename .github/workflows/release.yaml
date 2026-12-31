@@ -36,9 +36,8 @@ jobs:
             host: x86_64-unknown-linux-gnu
             target: aarch64-unknown-linux-musl
             sha256: 7bf54ef24ecbca3f418e6b74ddc055e3a23b2cbf31ffc0b9a25775189df344ad
-          - os: macos-latest
+          - os: macos-15-intel
             target: x86_64-apple-darwin
-            host: aarch64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
           - os: windows-11-arm
@@ -150,21 +149,22 @@ jobs:
             cp "$core" "$asset"
           fi
 
-      # Build the native arm64 macOS target on the same arm64 runner instead of
-      # scheduling a second macOS job, so the release never waits on a second
-      # macOS runner slot.
+      # Build the arm64 macOS target on the same Intel runner instead of
+      # scheduling a second macOS job, so the release waits on only one macOS
+      # runner slot.
       - name: Build release on Unix (macOS arm64)
-        if: ${{ matrix.os == 'macos-latest' && matrix.target == 'x86_64-apple-darwin' }}
+        if: ${{ matrix.os == 'macos-15-intel' && matrix.target == 'x86_64-apple-darwin' }}
         shell: bash
         env:
-          RUST_HOST: aarch64-apple-darwin
+          RUST_HOST: x86_64-apple-darwin
         run: |
           rustc -vV | tr -d '\r' | grep -Fx "host: $RUST_HOST"
+          rustup target add aarch64-apple-darwin
           rm -rf dist
           cargo run --locked -p xtask -- dist --target aarch64-apple-darwin --out dist
 
       - name: Package macOS arm64
-        if: ${{ matrix.os == 'macos-latest' && matrix.target == 'x86_64-apple-darwin' }}
+        if: ${{ matrix.os == 'macos-15-intel' && matrix.target == 'x86_64-apple-darwin' }}
         shell: bash
         env:
           TARGET: aarch64-apple-darwin
