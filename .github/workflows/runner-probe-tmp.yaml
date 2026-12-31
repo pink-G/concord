@@ -1,0 +1,10 @@
+name: runner-probe-tmp
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: macos-15-intel
+    steps:
+      - run: uname -m && rustc -vV | grep '^host:'
