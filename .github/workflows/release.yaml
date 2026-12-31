@@ -39,8 +39,6 @@ jobs:
           - os: macos-latest
             target: x86_64-apple-darwin
             host: aarch64-apple-darwin
-          - os: macos-latest
-            target: aarch64-apple-darwin
           - os: windows-latest
             target: x86_64-pc-windows-msvc
           - os: windows-11-arm
@@ -151,6 +149,35 @@ jobs:
             COPYFILE_DISABLE=1 tar -czf "$asset.tar.gz" "${members[@]}"
             cp "$core" "$asset"
           fi
+
+      # Build the native arm64 macOS target on the same arm64 runner instead of
+      # scheduling a second macOS job, so the release never waits on a second
+      # macOS runner slot.
+      - name: Build release on Unix (macOS arm64)
+        if: ${{ matrix.os == 'macos-latest' && matrix.target == 'x86_64-apple-darwin' }}
+        shell: bash
+        env:
+          RUST_HOST: aarch64-apple-darwin
+        run: |
+          rustc -vV | tr -d '\r' | grep -Fx "host: $RUST_HOST"
+          rm -rf dist
+          cargo run --locked -p xtask -- dist --target aarch64-apple-darwin --out dist
+
+      - name: Package macOS arm64
+        if: ${{ matrix.os == 'macos-latest' && matrix.target == 'x86_64-apple-darwin' }}
+        shell: bash
+        env:
+          TARGET: aarch64-apple-darwin
+        run: |
+          jq -e --arg version "$CONCORD_VERSION" '.version == $version' dist/dist.json
+          core=$(jq -er '.core.file' dist/dist.json | tr -d '\r')
+          members=("$core" dist.json LICENSE THIRD_PARTY_NOTICES.md)
+          cp LICENSE THIRD_PARTY_NOTICES.md dist/
+          diff <(printf '%s\n' "${members[@]}" | LC_ALL=C sort) <(find dist -mindepth 1 -maxdepth 1 | sed 's|^dist/||' | LC_ALL=C sort)
+          cd dist
+          asset="../archives/concord-v$ASSET_VERSION-$TARGET"
+          COPYFILE_DISABLE=1 tar -czf "$asset.tar.gz" "${members[@]}"
+          cp "$core" "$asset"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
